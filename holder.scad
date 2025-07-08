@@ -14,12 +14,21 @@ bracket_thickness = 2;        // Thickness of the L-bracket's wall (material thi
 // Parameters for the L-shaped brackets
 
 gf_case_height = 55.5;     // Height of the GF case in mm
+gf_case_width = 175;  // Width of the Modern Gridfinity Case
+
+skadis_hole_spacing = 40; // Spacing between Skadis holes
+
+hole_diameter = 3; 
+
 chamfer_offset = 6.3;           // The offset distance for the 45-degree inner chamfer from the sharp inner corner
+countersink_depth = 2;
 
 // Calculated footprint of the L-bracket along the Y-axis.
 
 l_bracket_y_footprint = gf_case_height + bracket_thickness; 
 l_bracket_x_footprint = bracket_width + bracket_thickness; 
+
+bracket_x_hole_position = (gf_case_width - floor((gf_case_width - 1) / skadis_hole_spacing) * skadis_hole_spacing)/2;
 
 // --- L-Bracket Module Definition ---
 module l_bracket_component(is_last_bracket = false) {
@@ -48,13 +57,49 @@ module l_bracket_component(is_last_bracket = false) {
 }
 
 module single_bracket_assembly_unit(is_last_bracket = false) {
-    union() {
-        // 1. Create the "back wall" segment of the base.
-        cube(size = [l_bracket_x_footprint, l_bracket_y_footprint+bracket_thickness, bracket_base_height]);
+    difference() {
+        union() {
+            // 1. Create the "back wall" segment of the base.
+            cube(size = [l_bracket_x_footprint, l_bracket_y_footprint+bracket_thickness, bracket_base_height]);
 
-        // 2. Place the L-bracket component directly on top of this base segment.
-        translate([0, 0, bracket_base_height]) {
-            l_bracket_component(is_last_bracket = is_last_bracket);
+            // 2. Place the L-bracket component directly on top of this base segment.
+            translate([0, 0, bracket_base_height]) {
+                l_bracket_component(is_last_bracket = is_last_bracket);
+            }
+        }
+
+        echo("Creating holes for Skadis mounting in distance ", bracket_x_hole_position);
+
+        translate([bracket_thickness+bracket_x_hole_position, l_bracket_y_footprint/2, bracket_base_height / 2]) {
+            countersink_hole(
+                hole_radius = hole_diameter/2, 
+                total_height = bracket_base_height, 
+                countersink_depth = countersink_depth
+            );
+        }
+    }
+}
+
+module countersink_hole(hole_radius, total_height, countersink_depth) {
+    // Calculate the radius of the countersink's top edge.
+    // This assumes a standard 90-degree countersink angle.
+    countersink_top_radius = hole_radius + countersink_depth;
+    
+    // The height of the straight shaft is the remainder.
+    shaft_height = total_height - countersink_depth;
+
+    // This single translate command centers the entire object vertically.
+    translate([0, 0, -total_height / 2]) {
+        union() {
+            // 1. Create the straight shaft, starting from Z=0.
+            color("blue") 
+            cylinder(h = shaft_height, r = hole_radius, $fn=32);
+
+            // 2. Create the cone and place it directly on top of the shaft.
+            color("red") 
+            translate([0, 0, shaft_height]) {
+                cylinder(h = countersink_depth, r1 = hole_radius, r2 = countersink_top_radius); 
+            }
         }
     }
 }
