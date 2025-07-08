@@ -32,6 +32,19 @@ jobs:
           name: holder.stl
           path: holder.stl
 
+      - name: Upload binaries to this tag release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: holder.stl
+          asset_name: holder.stl
+          tag: ${{ github.ref }}
+          overwrite: true
+          body: | 
+            This is final stl file for the holder. 
+            It is generated from the holder.scad file in the repository. 
+            The file is uploaded to the release with the tag `${{ github.ref }}`.
+            
       - name: Upload binaries to latest release
         uses: svenstaro/upload-release-action@v2
         with:
@@ -45,16 +58,3 @@ jobs:
             It is generated from the holder.scad file in the repository. 
             The file is uploaded to the release with the tag `${{ github.ref }}`.
           make_latest: true
-
-      - name: Upload binaries to this tag release
-        uses: svenstaro/upload-release-action@v2
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: holder.stl
-          asset_name: holder.stl
-          tag: ${{ github.ref }}
-          overwrite: true
-          body: | 
-            This is final stl file for the holder. 
-            It is generated from the holder.scad file in the repository. 
-            The file is uploaded to the release with the tag `${{ github.ref }}`.
